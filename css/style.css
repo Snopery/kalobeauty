@@ -56,14 +56,14 @@ h1,h2,h3{font-family:var(--serif);font-weight:300;margin:0;text-wrap:balance}
 .desc{margin:0;max-width:40em;color:#2E2B28}
 .stage .btn.big{margin-top:auto}
 .refill{padding-bottom:clamp(28px,4vw,48px)}
-.refill-box{background:var(--blush);border-radius:4px;padding:clamp(20px,3vw,36px);display:flex;flex-wrap:wrap;align-items:center;gap:24px clamp(24px,4vw,48px)}
-.refill-box .l{flex:1 1 340px;min-width:0;display:flex;flex-direction:column;gap:14px}
+/* Refill guide: two panels styled like the booking section above */
+.refill-box{display:flex;flex-wrap:wrap;align-items:stretch;gap:20px}
+.refill-box .l{flex:1 1 380px;min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:16px;display:flex;flex-direction:column;gap:14px}
 .refill-box h2{font-size:clamp(26px,3.4vw,38px);line-height:1.1}
 .refill-box p{margin:0;color:#2E2B28}
-.refill-box .tab{background:var(--paper);border-color:#A99F92}
-.refill-box .tab[aria-pressed="true"]{background:var(--ink);border-color:var(--ink)}
-.refill-card{flex:1 1 320px;min-width:0;background:var(--paper);border-radius:3px;padding:22px;display:flex;flex-direction:column;gap:14px}
-.refill-card h3{font-weight:400;font-size:24px;line-height:1.2}
+.refill-card{flex:1 1 380px;min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.refill-card .btn.big{margin-top:auto}
+.refill-card h3{font-weight:400;font-size:clamp(24px,3vw,32px);line-height:1.15}
 /* Collapsing menu */
 header .wrap{position:relative}
 .menu-wrap{position:relative}
