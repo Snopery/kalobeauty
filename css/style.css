@@ -35,7 +35,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:300;margin:0;text-wrap:balance}
 .tab[aria-pressed="true"] .count{background:rgba(248,244,240,.22)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:14px 12px;padding:4px 4px 2px}
 .tile{font:inherit;color:var(--ink);text-align:left;cursor:pointer;background:none;border:0;padding:0;display:flex;flex-direction:column;gap:7px;min-width:0}
-.thumb{position:relative;display:block;aspect-ratio:1;border-radius:2px;overflow:hidden;background:#EFE1E1;box-shadow:0 0 0 1px var(--line)}
+.thumb{position:relative;display:block;aspect-ratio:1;border-radius:2px;overflow:hidden;background:var(--bg);box-shadow:0 0 0 1px var(--line)}
 .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 42%;display:block}
 .thumb svg{position:absolute;inset:0;width:100%;height:100%;padding:14%}
 .tile:hover .thumb{box-shadow:0 0 0 1px var(--rose),0 0 0 4px var(--paper),0 0 0 5px var(--rose);transform:none}
