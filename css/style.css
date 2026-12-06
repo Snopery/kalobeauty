@@ -1,5 +1,5 @@
-/* KALOBEAUTY styles. Colours are the variables at the top: --bg page (white), --paper panels, --ink text, --rose = accent (antique bronze). */
-:root{--bg:#FFFFFF;--ink:#111111;--paper:#F6F4EF;--blush:#DDD4C9;--line:#CFC6BA;--muted:#5A554F;--rose:#6F5E4F;--serif:'Source Serif 4','Source Serif Pro',Georgia,serif;--sans:'Source Sans 3','Source Sans Pro','Helvetica Neue',Arial,sans-serif}
+/* KALOBEAUTY styles. Colours are the variables at the top: --bg page, --paper panels, --ink text, --rose = accent (antique bronze). */
+:root{--bg:#F6F4F0;--ink:#111111;--paper:#F6F4EF;--blush:#DDD4C9;--line:#CFC6BA;--muted:#5A554F;--rose:#6F5E4F;--serif:'Source Serif 4','Source Serif Pro',Georgia,serif;--sans:'Source Sans 3','Source Sans Pro','Helvetica Neue',Arial,sans-serif}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.5}
