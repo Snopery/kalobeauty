@@ -37,7 +37,7 @@
 window.KALO_SHOP_CONTENT = `
 
 # ---------------- SHOP SETTINGS ----------------
-Title: Aftercare and gift cards
+Title: Products, aftercare and gift cards
 Intro: Take the care home. Products and gift cards from the studio.
 
 # Demo mode: yes shows a preview checkout with sample products and charges nothing.
