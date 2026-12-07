@@ -38,7 +38,7 @@ window.KALO_SHOP_CONTENT = `
 
 # ---------------- SHOP SETTINGS ----------------
 Title: Products, aftercare and gift cards
-Intro: Take the care home. Products and gift cards from the studio.
+Intro: Take the care home. Products from the studio.
 
 # Demo mode: yes shows a preview checkout with sample products and charges nothing.
 # Set it to no once your Stripe details are in (see SHOP-SETUP.md).
