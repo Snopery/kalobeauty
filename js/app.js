@@ -203,6 +203,51 @@
   }
   window.KALO_ART = artSvg;
 
+  function gridHTML(items, cur) {
+    return items.map(function (s) {
+      var on = cur && s.id === cur.id;
+      return '<button class="tile" type="button" data-k="svc-' + esc(s.id) + '" data-svc="' + esc(s.id) + '" aria-pressed="' + on + '"><span class="thumb">' + media(s, 4, 36, '') + '<span class="price-chip">' + esc(s.price) + '</span>' + (on ? CHECK : '') + '</span><span class="nm">' + esc(s.short || s.name) + '</span></button>';
+    }).join('');
+  }
+
+  function stageHTML(cur) {
+    return cur ?
+      '<div class="photo">' + media(cur, 1, 999, cur.name) + (cur.tag ? '<span class="tag">' + esc(cur.tag) + '</span>' : '') + '</div>' +
+      '<div class="title-row"><h2>' + esc(cur.name) + '</h2><span class="big-price">' + esc(cur.price) + ' <small>/ ' + esc(cur.time) + '</small></span></div>' +
+      '<p class="desc">' + esc(cur.description) + '</p>' +
+      '<a class="btn big" href="' + A(cur.appointmentId) + '" target="_blank" rel="noopener">Book this service' + ARROW + '</a>'
+      : '<p class="desc">No services in this category yet.</p>';
+  }
+
+  // Keep the booking panels the same size whichever category or service is picked:
+  // measure every category's tile grid and every service's detail panel off-screen,
+  // then reserve the tallest of each so nothing jumps when switching.
+  function lockSizes() {
+    var grid = el('grid'), stage = el('stage');
+    if (!grid || !stage || !grid.offsetWidth) return;
+    grid.style.minHeight = ''; stage.style.minHeight = '';
+    function probe(src, cls) {
+      var c = document.createElement('div');
+      c.className = cls; c.setAttribute('aria-hidden', 'true');
+      c.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden;pointer-events:none;width:' + getComputedStyle(src).width;
+      document.body.appendChild(c); return c;
+    }
+    var g = probe(grid, 'grid'), maxG = 0;
+    K.categories.forEach(function (c) {
+      g.innerHTML = gridHTML(K.services.filter(function (s) { return s.category === c.id; }), null);
+      maxG = Math.max(maxG, parseFloat(getComputedStyle(g).height) || 0);
+    });
+    g.remove();
+    var st = probe(stage, 'panel stage'), maxS = 0;
+    K.services.forEach(function (s) {
+      st.innerHTML = stageHTML(s);
+      maxS = Math.max(maxS, parseFloat(getComputedStyle(st).height) || 0);
+    });
+    st.remove();
+    if (maxG) grid.style.minHeight = Math.ceil(maxG) + 'px';
+    if (maxS) stage.style.minHeight = Math.ceil(maxS) + 'px';
+  }
+
   function render() {
     var active = document.activeElement && document.activeElement.getAttribute('data-k');
     var items = K.services.filter(function (s) { return s.category === state.cat; });
@@ -216,20 +261,15 @@
       return '<button class="tab" type="button" data-k="cat-' + esc(c.id) + '" data-cat="' + esc(c.id) + '" aria-pressed="' + (c.id === state.cat) + '"><span>' + esc(c.label) + '</span><span class="count">' + n + '</span></button>';
     }).join('');
 
-    el('grid').innerHTML = items.map(function (s) {
-      var on = cur && s.id === cur.id;
-      return '<button class="tile" type="button" data-k="svc-' + esc(s.id) + '" data-svc="' + esc(s.id) + '" aria-pressed="' + on + '"><span class="thumb">' + media(s, 4, 36, '') + '<span class="price-chip">' + esc(s.price) + '</span>' + (on ? CHECK : '') + '</span><span class="nm">' + esc(s.short || s.name) + '</span></button>';
-    }).join('');
+    el('grid').innerHTML = gridHTML(items, cur);
 
-    el('note').textContent = (cat && cat.note) || '';
-    el('note').hidden = !(cat && cat.note);
+    // Keep the note line's space whenever any category has a note, so the panel doesn't change height.
+    var noteText = (cat && cat.note) || '';
+    el('note').textContent = noteText || '\u00a0';
+    el('note').hidden = !K.categories.some(function (c) { return c.note; });
+    el('note').style.visibility = noteText ? '' : 'hidden';
 
-    el('stage').innerHTML = cur ?
-      '<div class="photo">' + media(cur, 1, 999, cur.name) + (cur.tag ? '<span class="tag">' + esc(cur.tag) + '</span>' : '') + '</div>' +
-      '<div class="title-row"><h2>' + esc(cur.name) + '</h2><span class="big-price">' + esc(cur.price) + ' <small>/ ' + esc(cur.time) + '</small></span></div>' +
-      '<p class="desc">' + esc(cur.description) + '</p>' +
-      '<a class="btn big" href="' + A(cur.appointmentId) + '" target="_blank" rel="noopener">Book this service' + ARROW + '</a>'
-      : '<p class="desc">No services in this category yet.</p>';
+    el('stage').innerHTML = stageHTML(cur);
 
     var g = K.refillGuide;
     if (g) {
@@ -420,4 +460,9 @@
   })();
 
   render();
+  lockSizes();
+  var lockTimer;
+  window.addEventListener('resize', function () { clearTimeout(lockTimer); lockTimer = setTimeout(lockSizes, 150); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(lockSizes);
+  window.addEventListener('load', lockSizes);
 })();
