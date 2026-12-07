@@ -201,6 +201,8 @@ body.lb-open{overflow:hidden}
 .btn:disabled{opacity:.45;cursor:default;pointer-events:none}
 .btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
 .btn.ghost:hover{background:var(--ink);color:var(--paper)}
+.shop-cta{padding-bottom:20px}
+.note[hidden]{display:none}
 .btn.big{width:100%}
 .drawer.bag{width:min(440px,94vw)}
 .bag-lines{flex:1;overflow-y:auto;padding:8px 20px}

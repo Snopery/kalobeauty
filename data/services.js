@@ -46,7 +46,6 @@ Calendar number: 7815696
 
 # ======================================================
 CATEGORY: Lashes
-Note: Refills depend on lash growth.
 
 SERVICE: Glam wispy
 Price: A$190
@@ -265,6 +264,8 @@ Description: [Short summary of what students learn in this course.]
 REFILL GUIDE
 Title: Which lash refill do you need?
 Question: How much growth since your last set?
+# Small note shown under the options (optional).
+Footnote: Refills depend on lash growth.
 
 OPTION: About 2 weeks
 Service: 60 min refill
