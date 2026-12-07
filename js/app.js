@@ -219,33 +219,44 @@
       : '<p class="desc">No services in this category yet.</p>';
   }
 
-  // Keep the booking panels the same size whichever category or service is picked:
-  // measure every category's tile grid and every service's detail panel off-screen,
-  // then reserve the tallest of each so nothing jumps when switching.
+  // Keep the booking panels the same size whichever category or service is picked.
+  // The service panel reserves the height of its tallest service. The tile grid has a fixed
+  // height and scrolls when a category has more tiles than fit: beside the service panel it
+  // fills the space next to it; when the panels stack (phones) it shows two rows.
   function lockSizes() {
     var grid = el('grid'), stage = el('stage');
     if (!grid || !stage || !grid.offsetWidth) return;
-    grid.style.minHeight = ''; stage.style.minHeight = '';
+    grid.style.height = ''; stage.style.minHeight = '';
     function probe(src, cls) {
       var c = document.createElement('div');
       c.className = cls; c.setAttribute('aria-hidden', 'true');
       c.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden;pointer-events:none;width:' + getComputedStyle(src).width;
       document.body.appendChild(c); return c;
     }
-    var g = probe(grid, 'grid'), maxG = 0;
-    K.categories.forEach(function (c) {
-      g.innerHTML = gridHTML(K.services.filter(function (s) { return s.category === c.id; }), null);
-      maxG = Math.max(maxG, parseFloat(getComputedStyle(g).height) || 0);
-    });
-    g.remove();
     var st = probe(stage, 'panel stage'), maxS = 0;
     K.services.forEach(function (s) {
       st.innerHTML = stageHTML(s);
       maxS = Math.max(maxS, parseFloat(getComputedStyle(st).height) || 0);
     });
     st.remove();
-    if (maxG) grid.style.minHeight = Math.ceil(maxG) + 'px';
     if (maxS) stage.style.minHeight = Math.ceil(maxS) + 'px';
+
+    var g = probe(grid, 'grid'), rowH = 0;
+    g.innerHTML = gridHTML(K.services, null);
+    Array.prototype.forEach.call(g.children, function (t) { rowH = Math.max(rowH, t.offsetHeight); });
+    var cs = getComputedStyle(g), gap = parseFloat(cs.rowGap) || 0, pad = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+    g.remove();
+    var side = Math.abs(stage.getBoundingClientRect().top - grid.closest('.panel').getBoundingClientRect().top) < 4;
+    grid.classList.toggle('fill', side);
+    grid.style.minHeight = rowH ? Math.ceil(rowH * (side ? 1 : 2) + gap * (side ? 0 : 1) + pad) + 'px' : '';
+    if (!side && rowH) grid.style.height = grid.style.minHeight;
+    gridHint();
+  }
+
+  // Fade the bottom edge of the tiles while there are more below, so it reads as scrollable.
+  function gridHint() {
+    var grid = el('grid'); if (!grid) return;
+    grid.classList.toggle('more', grid.scrollTop + grid.clientHeight < grid.scrollHeight - 2);
   }
 
   function render() {
@@ -298,12 +309,14 @@
     if (b.hasAttribute('data-cat')) {
       state.cat = b.getAttribute('data-cat');
       var f = first(state.cat); state.sel = f && f.id;
+      el('grid').scrollTop = 0;
     } else if (b.hasAttribute('data-svc')) {
       state.sel = b.getAttribute('data-svc');
     } else {
       state.refill = +b.getAttribute('data-refill');
     }
     render();
+    gridHint();
   });
 
   if (!K.refillGuide) { var rf = el('refill'); if (rf) rf.style.display = 'none'; var rn = el('refill-nav'); if (rn) rn.style.display = 'none'; }
@@ -465,4 +478,5 @@
   window.addEventListener('resize', function () { clearTimeout(lockTimer); lockTimer = setTimeout(lockSizes, 150); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(lockSizes);
   window.addEventListener('load', lockSizes);
+  el('grid').addEventListener('scroll', gridHint, { passive: true });
 })();
