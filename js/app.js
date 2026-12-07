@@ -119,9 +119,9 @@
     Array.prototype.forEach.call(nodes, function (n) {
       if (!n) return;
       if (n._kbA) n._kbA.cancel();
-      var ring = function (a, b) { return 'inset 0 0 0 0 transparent, 0 0 0 ' + a + 'px rgba(122,92,62,' + b + '), 0 0 ' + (a * 5) + 'px ' + a + 'px rgba(122,92,62,' + (b / 2) + ')'; };
+      var ring = function (a, b) { return 'inset 0 0 0 0 transparent, 0 0 0 ' + a + 'px rgba(0,0,0,' + b + '), 0 0 ' + (a * 5) + 'px ' + a + 'px rgba(0,0,0,' + (b / 2) + ')'; };
       var frames = calm
-        ? [{ outline: '3px solid #6F5E4F', outlineOffset: '3px' }, { outline: '3px solid #6F5E4F', outlineOffset: '3px' }]
+        ? [{ outline: '3px solid #000000', outlineOffset: '3px' }, { outline: '3px solid #000000', outlineOffset: '3px' }]
         : [{ boxShadow: ring(0, 0) }, { boxShadow: ring(6, 0.65), offset: 0.2 }, { boxShadow: ring(6, 0.5), offset: 0.7 }, { boxShadow: ring(0, 0) }];
       if (n.animate) n._kbA = n.animate(frames, { duration: 1800, delay: 150, easing: 'ease-out' });
     });
@@ -140,7 +140,7 @@
   Array.prototype.forEach.call(document.querySelectorAll('[data-book]'), function (a) { a.href = BOOK; });
 
   // Line drawings for services without a photo
-  var INK = '#111111', ROSE = '#6F5E4F', LIGHT = '#F6F4EF';
+  var INK = '#000000', ROSE = '#8A8A8A', LIGHT = '#FDFCF8';
   function lashD(pick, dy, scale, cm) {
     var d = '', i = 0;
     for (var a = 198; a <= 342; a += 6, i++) {

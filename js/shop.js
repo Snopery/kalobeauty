@@ -66,7 +66,7 @@
   if ($('ig-link') && im) $('ig-link').href = im[1];
 
   // ---------- Line drawings for products ----------
-  var INK = '#111111', ACC = '#6F5E4F';
+  var INK = '#000000', ACC = '#8A8A8A';
   function bristles() {
     var d = '';
     for (var t = 0; t <= 12; t++) {
