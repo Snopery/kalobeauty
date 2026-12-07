@@ -9,6 +9,9 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--rose);outline-offse
 header{border-bottom:1px solid var(--line);margin-bottom:clamp(14px,2.4vw,28px)}
 header .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 24px;padding-top:10px;padding-bottom:10px}
 .brand{font-family:var(--serif);font-size:18px;letter-spacing:.44em;color:var(--ink);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.brand img{display:block;height:24px;width:auto}
+@media (max-width:480px){.brand img{height:20px}}
+footer .brand img{height:20px;margin-bottom:6px}
 .nav-link{color:var(--ink);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
 .nav-link:hover{color:var(--rose)}
 .btn{background:var(--ink);color:var(--paper);text-decoration:none;min-height:44px;padding:0 22px;border-radius:2px;display:inline-flex;align-items:center;justify-content:center;gap:10px;font-size:13px;text-transform:uppercase;font-weight:600;letter-spacing:.16em}
