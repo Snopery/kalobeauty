@@ -30,6 +30,7 @@
         var g = K.refillGuide;
         if (key === 'title') g.title = val;
         else if (key === 'question') g.question = val;
+        else if (key === 'footnote') g.footnote = val;
         else if (key === 'option') { opt = { label: val, service: '', note: '' }; g.options.push(opt); }
         else if (opt && key === 'service') opt.service = val;
         else if (opt && key === 'note') opt.note = val;
@@ -221,6 +222,7 @@
     }).join('');
 
     el('note').textContent = (cat && cat.note) || '';
+    el('note').hidden = !(cat && cat.note);
 
     el('stage').innerHTML = cur ?
       '<div class="photo">' + media(cur, 1, 999, cur.name) + (cur.tag ? '<span class="tag">' + esc(cur.tag) + '</span>' : '') + '</div>' +
@@ -232,6 +234,7 @@
     var g = K.refillGuide;
     if (g) {
       el('refill-title').textContent = g.title; el('refill-q').textContent = g.question;
+      el('refill-note').textContent = g.footnote || ''; el('refill-note').hidden = !g.footnote;
       var ro = g.options[state.refill] || g.options[0];
       var rs = byId[ro.service];
       el('refill-opts').innerHTML = g.options.map(function (o, i) {
@@ -364,6 +367,7 @@
   })();
 
   var shopNav = el('shop-nav'); if (shopNav && !K.showShop) shopNav.style.display = 'none';
+  var shopCta = el('shop-cta'); if (shopCta && !K.showShop) shopCta.style.display = 'none';
 
   // ---------- Collapsing menu ----------
   (function () {
