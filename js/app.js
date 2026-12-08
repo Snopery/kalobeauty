@@ -210,6 +210,66 @@
     }).join('');
   }
 
+  // Every category in one scrolling list, each with a small heading.
+  function allGridHTML(cur) {
+    return K.categories.map(function (c) {
+      var items = K.services.filter(function (s) { return s.category === c.id; });
+      if (!items.length) return '';
+      return '<p class="grid-cat" data-sec="' + esc(c.id) + '">' + esc(c.label) + '</p>' + gridHTML(items, cur);
+    }).join('') + '<div class="grid-end" aria-hidden="true" style="height:' + gridEndH + 'px"></div>';
+  }
+  var gridEndH = 0;
+
+  // Highlight a category tab, slide it into view in the tab row, and show that category's note.
+  function markCat(id) {
+    state.cat = id;
+    var tabs = el('tabs'), on = null;
+    Array.prototype.forEach.call(tabs.children, function (t) {
+      var yes = t.getAttribute('data-cat') === id;
+      t.setAttribute('aria-pressed', yes); if (yes) on = t;
+    });
+    if (on) {
+      var l = on.offsetLeft, r = l + on.offsetWidth;
+      if (l < tabs.scrollLeft || r > tabs.scrollLeft + tabs.clientWidth) tabs.scrollTo({ left: Math.max(0, l - 24), behavior: 'smooth' });
+    }
+    var cat = K.categories.filter(function (c) { return c.id === id; })[0];
+    // Keep the note line's space whenever any category has a note, so the panel doesn't change height.
+    var noteText = (cat && cat.note) || '';
+    el('note').textContent = noteText || '\u00a0';
+    el('note').hidden = !K.categories.some(function (c) { return c.note; });
+    el('note').style.visibility = noteText ? '' : 'hidden';
+    tabsHint();
+  }
+
+  // While scrolling the tiles, switch the highlighted category to the section at the top.
+  var spyPaused = false, spyTimer;
+  function spy() {
+    gridHint();
+    if (spyPaused) return;
+    var grid = el('grid'), heads = grid.querySelectorAll('.grid-cat'), id = null;
+    if (!heads.length) return;
+    var line = grid.scrollTop + 40;
+    Array.prototype.forEach.call(heads, function (h) { if (h.offsetTop <= line) id = h.getAttribute('data-sec'); });
+    if (!id) id = heads[0].getAttribute('data-sec');
+    if (id !== state.cat) markCat(id);
+  }
+
+  // Scroll the tiles so a category's heading sits at the top.
+  function scrollToCat(id) {
+    var grid = el('grid'), h = grid.querySelector('.grid-cat[data-sec="' + id + '"]');
+    if (!h) return;
+    spyPaused = true; clearTimeout(spyTimer);
+    grid.scrollTo({ top: Math.max(0, h.offsetTop - (parseFloat(getComputedStyle(grid).paddingTop) || 0)), behavior: 'smooth' });
+    spyTimer = setTimeout(function () { spyPaused = false; gridHint(); }, 700);
+  }
+
+  // Fade the right edge of the category row while more tabs are hidden off to the side.
+  function tabsHint() {
+    var t = el('tabs'); if (!t) return;
+    t.classList.toggle('more-r', t.scrollLeft + t.clientWidth < t.scrollWidth - 2);
+    t.classList.toggle('more-l', t.scrollLeft > 2);
+  }
+
   function stageHTML(cur) {
     return cur ?
       '<div class="photo">' + media(cur, 1, 999, cur.name) + (cur.tag ? '<span class="tag">' + esc(cur.tag) + '</span>' : '') + '</div>' +
@@ -250,7 +310,15 @@
     grid.classList.toggle('fill', side);
     grid.style.minHeight = rowH ? Math.ceil(rowH * (side ? 1 : 2) + gap * (side ? 0 : 1) + pad) + 'px' : '';
     if (!side && rowH) grid.style.height = grid.style.minHeight;
-    gridHint();
+    // Room after the last category so its heading can reach the top of the tile area.
+    var end = grid.querySelector('.grid-end'), heads = grid.querySelectorAll('.grid-cat');
+    if (end && heads.length) {
+      end.style.height = '0px';
+      var lastTop = heads[heads.length - 1].offsetTop - (parseFloat(getComputedStyle(grid).paddingTop) || 0);
+      gridEndH = Math.max(0, lastTop + grid.clientHeight - grid.scrollHeight);
+      end.style.height = gridEndH + 'px';
+    }
+    gridHint(); tabsHint();
   }
 
   // Fade the bottom edge of the tiles while there are more below, so it reads as scrollable.
@@ -261,24 +329,21 @@
 
   function render() {
     var active = document.activeElement && document.activeElement.getAttribute('data-k');
-    var items = K.services.filter(function (s) { return s.category === state.cat; });
-    var cat = K.categories.filter(function (c) { return c.id === state.cat; })[0];
-    var cur = byId[state.sel];
-    if (!cur || cur.category !== state.cat) cur = items[0];
+    var cur = byId[state.sel] || first(state.cat);
     if (cur) state.sel = cur.id;
 
-    el('tabs').innerHTML = K.categories.map(function (c) {
-      var n = K.services.filter(function (s) { return s.category === c.id; }).length;
-      return '<button class="tab" type="button" data-k="cat-' + esc(c.id) + '" data-cat="' + esc(c.id) + '" aria-pressed="' + (c.id === state.cat) + '"><span>' + esc(c.label) + '</span><span class="count">' + n + '</span></button>';
-    }).join('');
+    var tabs = el('tabs');
+    if (tabs.children.length !== K.categories.length) {
+      tabs.innerHTML = K.categories.map(function (c) {
+        var n = K.services.filter(function (s) { return s.category === c.id; }).length;
+        return '<button class="tab" type="button" data-k="cat-' + esc(c.id) + '" data-cat="' + esc(c.id) + '" aria-pressed="false"><span>' + esc(c.label) + '</span><span class="count">' + n + '</span></button>';
+      }).join('');
+    }
 
-    el('grid').innerHTML = gridHTML(items, cur);
-
-    // Keep the note line's space whenever any category has a note, so the panel doesn't change height.
-    var noteText = (cat && cat.note) || '';
-    el('note').textContent = noteText || '\u00a0';
-    el('note').hidden = !K.categories.some(function (c) { return c.note; });
-    el('note').style.visibility = noteText ? '' : 'hidden';
+    var grid = el('grid'), top = grid.scrollTop;
+    grid.innerHTML = allGridHTML(cur);
+    grid.scrollTop = top;
+    markCat(state.cat);
 
     el('stage').innerHTML = stageHTML(cur);
 
@@ -309,13 +374,15 @@
     if (b.hasAttribute('data-cat')) {
       state.cat = b.getAttribute('data-cat');
       var f = first(state.cat); state.sel = f && f.id;
-      el('grid').scrollTop = 0;
+      render();
+      scrollToCat(state.cat);
     } else if (b.hasAttribute('data-svc')) {
       state.sel = b.getAttribute('data-svc');
+      spyPaused = true; render(); spyPaused = false;
     } else {
       state.refill = +b.getAttribute('data-refill');
+      render();
     }
-    render();
     gridHint();
   });
 
@@ -478,5 +545,6 @@
   window.addEventListener('resize', function () { clearTimeout(lockTimer); lockTimer = setTimeout(lockSizes, 150); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(lockSizes);
   window.addEventListener('load', lockSizes);
-  el('grid').addEventListener('scroll', gridHint, { passive: true });
+  el('grid').addEventListener('scroll', spy, { passive: true });
+  el('tabs').addEventListener('scroll', tabsHint, { passive: true });
 })();
