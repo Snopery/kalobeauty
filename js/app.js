@@ -228,10 +228,7 @@
       var yes = t.getAttribute('data-cat') === id;
       t.setAttribute('aria-pressed', yes); if (yes) on = t;
     });
-    if (on) {
-      var l = on.offsetLeft, r = l + on.offsetWidth;
-      if (l < tabs.scrollLeft || r > tabs.scrollLeft + tabs.clientWidth) tabs.scrollTo({ left: Math.max(0, l - 24), behavior: 'smooth' });
-    }
+    slideIntoView(tabs, on);
     var cat = K.categories.filter(function (c) { return c.id === id; })[0];
     // Keep the note line's space whenever any category has a note, so the panel doesn't change height.
     var noteText = (cat && cat.note) || '';
@@ -263,12 +260,19 @@
     spyTimer = setTimeout(function () { spyPaused = false; gridHint(); }, 700);
   }
 
-  // Fade the right edge of the category row while more tabs are hidden off to the side.
-  function tabsHint() {
-    var t = el('tabs'); if (!t) return;
-    t.classList.toggle('more-r', t.scrollLeft + t.clientWidth < t.scrollWidth - 2);
-    t.classList.toggle('more-l', t.scrollLeft > 2);
+  // Sliding tab rows (booking categories and refill options): bring a tab into view sideways.
+  function slideIntoView(row, tab) {
+    if (!row || !tab) return;
+    var l = tab.offsetLeft - row.offsetLeft, r = l + tab.offsetWidth;
+    if (l < row.scrollLeft || r > row.scrollLeft + row.clientWidth) row.scrollTo({ left: Math.max(0, l - 24), behavior: 'smooth' });
   }
+  // Fade the edge of a tab row that has more tabs hidden off to that side.
+  function rowHint(row) {
+    if (!row) return;
+    row.classList.toggle('more-r', row.scrollLeft + row.clientWidth < row.scrollWidth - 2);
+    row.classList.toggle('more-l', row.scrollLeft > 2);
+  }
+  function tabsHint() { rowHint(el('tabs')); rowHint(el('refill-opts')); }
 
   function stageHTML(cur) {
     return cur ?
@@ -353,9 +357,15 @@
       el('refill-note').textContent = g.footnote || ''; el('refill-note').hidden = !g.footnote;
       var ro = g.options[state.refill] || g.options[0];
       var rs = byId[ro.service];
-      el('refill-opts').innerHTML = g.options.map(function (o, i) {
-        return '<button class="tab" type="button" data-k="ref-' + i + '" data-refill="' + i + '" aria-pressed="' + (o === ro) + '">' + esc(o.label) + '</button>';
-      }).join('');
+      var opts = el('refill-opts');
+      if (opts.children.length !== g.options.length) {
+        opts.innerHTML = g.options.map(function (o, i) {
+          return '<button class="tab" type="button" data-k="ref-' + i + '" data-refill="' + i + '" aria-pressed="false">' + esc(o.label) + '</button>';
+        }).join('');
+      }
+      Array.prototype.forEach.call(opts.children, function (t, i) { t.setAttribute('aria-pressed', g.options[i] === ro); });
+      slideIntoView(opts, opts.children[g.options.indexOf(ro)]);
+      rowHint(opts);
       el('refill-card').innerHTML =
         '<div><h3>' + esc(rs.name) + '</h3><p style="margin:6px 0 0">' + esc(ro.note) + '</p></div>' +
         '<span class="big-price">' + esc(rs.price) + ' <small>/ ' + esc(rs.time) + '</small></span>' +
@@ -547,4 +557,5 @@
   window.addEventListener('load', lockSizes);
   el('grid').addEventListener('scroll', spy, { passive: true });
   el('tabs').addEventListener('scroll', tabsHint, { passive: true });
+  if (el('refill-opts')) el('refill-opts').addEventListener('scroll', tabsHint, { passive: true });
 })();
