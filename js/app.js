@@ -312,6 +312,9 @@
     g.remove();
     var side = Math.abs(stage.getBoundingClientRect().top - grid.closest('.panel').getBoundingClientRect().top) < 4;
     grid.classList.toggle('fill', side);
+    var box = el('booking-box'); if (box) box.classList.toggle('stacked', !side);
+    var rb = el('refill-box'), rc = el('refill-card');
+    if (rb && rc && rb.firstElementChild) rb.classList.toggle('stacked', Math.abs(rc.getBoundingClientRect().top - rb.firstElementChild.getBoundingClientRect().top) > 4);
     grid.style.minHeight = rowH ? Math.ceil(rowH * (side ? 1 : 2) + gap * (side ? 0 : 1) + pad) + 'px' : '';
     if (!side && rowH) grid.style.height = grid.style.minHeight;
     // Room after the last category so its heading can reach the top of the tile area.
