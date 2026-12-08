@@ -2,7 +2,7 @@
    Edit data/services.js instead. */
 (function () {
   var PROBLEMS = [];
-  var ICONS = ['lash', 'refill', 'removal', 'tint', 'liftext', 'liftbrow', 'browwax', 'lipwax', 'chinwax', 'sidewax'];
+  var ICONS = ['lash', 'refill', 'removal', 'lift', 'tint', 'liftext', 'liftbrow', 'browwax', 'browdye', 'waxdye', 'lipwax', 'chinwax', 'sidewax'];
 
   // Reads the plain-text content in data/services.js
   function parse(text) {
@@ -165,6 +165,7 @@
   var BROW = { d: 'M92 96 Q300 6 508 74', s: INK, w: 12 };
   var BADGE = { d: disc(520, 80, 40), s: 'none', w: 0, f: ROSE };
   function sign(d) { return { d: d, s: LIGHT, w: 6 }; }
+  var DROP = { d: 'M520 40 C508 64 490 80 490 100 A30 30 0 0 0 550 100 C550 80 532 64 520 40 Z', s: 'none', w: 0, f: ROSE };
   var ART = {
     lash: [BROW, { d: lashD(function () { return true; }, 0, 1, 1), s: INK, w: 2.4 }, LID, LOW],
     refill: [{ d: lashD(function (i) { return i % 3 !== 1; }, 0, 1, 1), s: INK, w: 2.4 }, { d: lashD(function (i) { return i % 3 === 1; }, 0, 1, 1), s: ROSE, w: 4.2 }, LID, LOW, BADGE, sign('M520 62 V98 M502 80 H538')],
@@ -172,6 +173,9 @@
     tint: [{ d: lashD(function () { return true; }, 0, 1, 1), s: INK, w: 5 }, LID, LOW, { d: 'M520 40 C508 64 490 80 490 100 A30 30 0 0 0 550 100 C550 80 532 64 520 40 Z', s: 'none', w: 0, f: ROSE }],
     liftext: [{ d: lashD(function (i) { return i % 4 !== 2; }, 0, 1, 2.4), s: INK, w: 2.4 }, { d: lashD(function (i) { return i % 4 === 2; }, 0, 1.35, 2.4), s: ROSE, w: 3.6 }, LID, LOW, BADGE, sign('M520 98 V62 M504 78 L520 62 L536 78')],
     liftbrow: [BROW, { d: lashD(function () { return true; }, 0, 1, 2.4), s: INK, w: 2.4 }, LID, LOW],
+    lift: [{ d: lashD(function () { return true; }, 0, 1, 2.4), s: INK, w: 2.4 }, LID, LOW, DROP],
+    browdye: [{ d: 'M100 230 Q290 80 500 170', s: INK, w: 22 }, { d: 'M100 250 Q290 100 500 190', s: ROSE, w: 6 }, { d: 'M480 214 C468 238 450 254 450 274 A30 30 0 0 0 510 274 C510 254 492 238 480 214 Z', s: 'none', w: 0, f: ROSE }],
+    waxdye: [{ d: 'M100 230 Q290 80 500 170', s: INK, w: 22 }, { d: 'M170 262 l-8 24 M235 236 l-6 26 M305 214 l-4 26', s: ROSE, w: 4, da: [7, 8] }, { d: 'M480 214 C468 238 450 254 450 274 A30 30 0 0 0 510 274 C510 254 492 238 480 214 Z', s: 'none', w: 0, f: ROSE }],
     browwax: [{ d: 'M100 230 Q290 80 500 170', s: INK, w: 22 }, { d: 'M170 262 l-8 24 M235 236 l-6 26 M305 214 l-4 26', s: ROSE, w: 4, da: [7, 8] }, { d: 'M390 318 L500 258', s: ROSE, w: 30 }],
     lipwax: [{ d: 'M170 210 Q235 160 300 192 Q365 160 430 210 Q300 226 170 210 Z', s: INK, w: 4 }, { d: 'M170 210 Q300 320 430 210', s: INK, w: 4 }, { d: 'M235 120 l0 26 M270 108 l0 30 M300 104 l0 32 M330 108 l0 30 M365 120 l0 26', s: ROSE, w: 5 }],
     chinwax: [{ d: 'M120 110 Q120 330 300 348 Q480 330 480 110', s: INK, w: 4 }, { d: 'M240 280 l0 -26 M270 292 l0 -30 M300 296 l0 -32 M330 292 l0 -30 M360 280 l0 -26', s: ROSE, w: 5 }],
@@ -206,7 +210,7 @@
   function gridHTML(items, cur) {
     return items.map(function (s) {
       var on = cur && s.id === cur.id;
-      return '<button class="tile" type="button" data-k="svc-' + esc(s.id) + '" data-svc="' + esc(s.id) + '" aria-pressed="' + on + '"><span class="thumb">' + media(s, 4, 36, '') + '<span class="price-chip">' + esc(s.price) + '</span>' + (on ? CHECK : '') + '</span><span class="nm">' + esc(s.short || s.name) + '</span></button>';
+      return '<button class="tile" type="button" data-k="svc-' + esc(s.id) + '" data-svc="' + esc(s.id) + '" aria-pressed="' + on + '"><span class="thumb">' + artSvg(s.icon, 4, 36) + (s.image ? '<img class="ph" src="images/' + esc(s.image) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">' : '') + '<span class="price-chip">' + esc(s.price) + '</span>' + (on ? CHECK : '') + '</span><span class="nm">' + esc(s.short || s.name) + '</span></button>';
     }).join('');
   }
 

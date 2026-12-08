@@ -59,6 +59,10 @@ h1{font-family:var(--display);font-weight:700}
 .tile{font:inherit;color:var(--ink);text-align:left;cursor:pointer;background:none;border:0;padding:0;display:flex;flex-direction:column;gap:7px;min-width:0}
 .thumb{position:relative;display:block;aspect-ratio:1;border-radius:2px;overflow:hidden;background:var(--bg);box-shadow:0 0 0 1px var(--line)}
 .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 42%;display:block}
+/* Tiles show the drawing; the photo fades in on hover, keyboard focus, or when the tile is selected */
+.thumb img.ph{opacity:0;transition:opacity .25s ease}
+.tile:hover .thumb img.ph,.tile:focus-visible .thumb img.ph,.tile[aria-pressed="true"] .thumb img.ph{opacity:1}
+@media (prefers-reduced-motion:reduce){.thumb img.ph{transition:none}}
 .thumb svg{position:absolute;inset:0;width:100%;height:100%;padding:14%}
 .tile:hover .thumb{background:var(--pink);box-shadow:0 0 0 1px var(--ink),0 0 0 4px var(--paper),0 0 0 5px var(--line);transform:none}
 .tile[aria-pressed="true"] .thumb{box-shadow:0 0 0 1px var(--ink),0 0 0 4px var(--paper),0 0 0 5px var(--ink);transform:none}

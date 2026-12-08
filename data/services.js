@@ -22,9 +22,11 @@
    Booking number:  the number in the Acuity link for this service (required)
                     .../appointment/51297509/calendar/... -> 51297509
    Photo:           file name from the images folder, e.g. volume.jpg (optional)
-   Icon:            drawing used when there is no photo (optional). One of:
-                    lash, refill, removal, tint, liftext, liftbrow,
-                    browwax, lipwax, chinwax, sidewax
+   Icon:            drawing shown on the service tile (optional; lash if left out).
+                    If the service has a Photo, the tile shows the drawing and
+                    swaps to the photo on hover or when the tile is selected.
+                    One of: lash, refill, removal, lift, tint, liftext, liftbrow,
+                    browwax, waxdye, browdye, lipwax, chinwax, sidewax
    Badge:           small label on the preview, e.g. Most popular (optional)
    Description:     text shown in the preview (optional)
 
@@ -118,6 +120,7 @@ Price: A$130
 Time: 1 hour 15 minutes
 Booking number: 94313022
 Photo: korean-lift.jpg
+Icon: lift
 Description: Lifts and enhances your natural lashes with a glossy, low-maintenance finish. Lasts about 6 to 8 weeks, which is the natural lash cycle.
 
 SERVICE: Lift + extensions
@@ -147,6 +150,7 @@ Price: A$60
 Time: 50 minutes
 Booking number: 86957063
 Photo: wax-dye.jpg
+Icon: waxdye
 Description: Hybrid dye gives a deeper, more defined brow. It lasts up to 2 weeks on the skin and about 6 weeks on the hair.
 
 SERVICE: Dye only
@@ -155,6 +159,7 @@ Price: A$50
 Time: 35 minutes
 Booking number: 86957037
 Photo: dye.jpg
+Icon: browdye
 Description: Hybrid dye tints both the skin and the hair. Results last up to 2 weeks on the skin and about 6 weeks on the hair.
 
 SERVICE: Brow wax
