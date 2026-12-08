@@ -61,7 +61,7 @@ h1{font-family:var(--display);font-weight:700}
 .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 42%;display:block}
 /* Tiles show the drawing; the photo fades in on hover, keyboard focus, or when the tile is selected */
 .thumb img.ph{opacity:0;transition:opacity .25s ease}
-.tile:hover .thumb img.ph,.tile:focus-visible .thumb img.ph,.tile[aria-pressed="true"] .thumb img.ph{opacity:1}
+.tile:hover .thumb img.ph.on,.tile:focus-visible .thumb img.ph.on,.tile[aria-pressed="true"] .thumb img.ph.on,.grid.tile-photos .thumb img.ph.on{opacity:1}
 @media (prefers-reduced-motion:reduce){.thumb img.ph{transition:none}}
 .thumb svg{position:absolute;inset:0;width:100%;height:100%;padding:14%}
 .tile:hover .thumb{background:var(--pink);box-shadow:0 0 0 1px var(--ink),0 0 0 4px var(--paper),0 0 0 5px var(--line);transform:none}
@@ -73,6 +73,10 @@ h1{font-family:var(--display);font-weight:700}
 .note{margin:auto 0 0;border-top:1px solid var(--line);padding-top:12px;color:var(--muted);font-size:15px}
 .photo{position:relative;overflow:hidden;background:var(--stone);border-radius:2px;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center}
 .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 42%;display:block}
+/* Preview photos: stacked, the current one (.on) fades in */
+.photo img.slide{opacity:0;transition:opacity .6s ease}
+.photo img.slide.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.photo img.slide{transition:none}}
 .photo svg{width:68%;height:auto;display:block}
 .tag{position:absolute;top:14px;left:14px;background:var(--pink);color:var(--ink);font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;padding:6px 12px;border-radius:2px}
 .title-row{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 20px}
