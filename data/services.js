@@ -14,6 +14,11 @@
    - Do not use the backtick character ` anywhere in this file.
    - Keep the line with the backtick at the very top and bottom as they are.
 
+   FIELDS FOR A CATEGORY
+   CATEGORY:        name on the category button, e.g. Lashes (required)
+   Note:            small line under the tiles while this category is
+                    showing, e.g. A lift lasts 6 to 8 weeks. (optional)
+
    FIELDS FOR A SERVICE
    SERVICE:         name shown under the tile (required)
    Full name:       longer name shown in the big preview (optional)
@@ -21,12 +26,35 @@
    Time:            e.g. 2 hours (required)
    Booking number:  the number in the Acuity link for this service (required)
                     .../appointment/51297509/calendar/... -> 51297509
-   Photo:           file name from the images folder, e.g. volume.jpg (optional)
-   Icon:            drawing used when there is no photo (optional). One of:
-                    lash, refill, removal, tint, liftext, liftbrow,
-                    browwax, lipwax, chinwax, sidewax
+   Photo:           file name from the images folder, e.g. volume.jpg
+                    (optional). Shown in the big preview, and on the tile
+                    as set by "Tile pictures" in SETTINGS below.
+                    For more than one photo, add one Photo: line per photo,
+                    in the order you want them shown. The preview then
+                    changes to the next photo every few seconds (see
+                    "Photo change" below).
+   Photo change:    how often this service's photos change, e.g. 5 seconds,
+                    or off to always show the first one (optional). Leave
+                    it out to use the "Photo change" setting in SETTINGS.
+   Icon:            which drawing the tile shows (optional, lash if left
+                    out). Pick one name from the DRAWINGS list below.
    Badge:           small label on the preview, e.g. Most popular (optional)
    Description:     text shown in the preview (optional)
+
+   DRAWINGS (use the name on the left after Icon:)
+   lash       full set of lashes under a brow (lash extensions)
+   refill     lashes with gaps filled in, plus sign (lash refills)
+   removal    short lashes with dotted lashes lifting off, minus sign
+   lift       curled-up lashes with a tint drop (lash lift)
+   tint       dark, thick lashes with a tint drop (lash tint)
+   liftext    curled lashes with longer ones added, up arrow (lift + extensions)
+   liftbrow   curled lashes under a brow (lift + brows bundle)
+   browwax    a brow with wax marks and a wax strip (brow wax)
+   waxdye     a brow with wax marks and a tint drop (brow wax + dye)
+   browdye    a brow with a shaded edge and a tint drop (brow dye)
+   lipwax     lips with small hairs above (lip wax)
+   chinwax    a chin outline with small hairs (chin wax)
+   sidewax    a sideburn line with small hairs (sideburn wax)
 
    GALLERY (the photo strip): see the GALLERY section near the bottom.
    Put the photo files in images/gallery/ and add one Photo: line each.
@@ -42,6 +70,16 @@ Show training: no
 # Show the Shop link in the menu? Write yes or no. Turn it off until your Stripe shop is ready.
 Show shop: yes
 Calendar number: 7815696
+# What the small service tiles show. Write drawings or photos.
+#   drawings = every tile shows its drawing; a service with a Photo swaps
+#              to the photo when you hover over it or select it.
+#   photos   = tiles with a Photo always show the photo; the rest show
+#              their drawing.
+Tile pictures: drawings
+# How often a service with more than one Photo changes to the next one,
+# in seconds, e.g. 3 seconds. Write off to always show the first photo.
+# A service can have its own "Photo change:" line to override this.
+Photo change: 3 seconds
 
 
 # ======================================================
@@ -52,6 +90,7 @@ Price: A$190
 Time: 2 hours
 Booking number: 51297509
 Photo: glam-wispy.jpg
+Icon: lash
 Badge: Most popular
 Description: A balance of dramatic impact and glam volume, for a beautifully defined look.
 
@@ -60,6 +99,7 @@ Price: A$170
 Time: 2 hours
 Booking number: 51297404
 Photo: light-wispy.jpg
+Icon: lash
 Description: A subtle enhancement that gives your natural lashes a soft, dreamy finish. Elegant and effortless.
 
 SERVICE: Volume
@@ -67,6 +107,7 @@ Price: A$170
 Time: 2 hours
 Booking number: 40463467
 Photo: volume.jpg
+Icon: lash
 Description: A uniform finish of extensions. Request a natural, medium or glam volume finish.
 
 SERVICE: 60 min refill
@@ -118,6 +159,7 @@ Price: A$130
 Time: 1 hour 15 minutes
 Booking number: 94313022
 Photo: korean-lift.jpg
+Icon: lift
 Description: Lifts and enhances your natural lashes with a glossy, low-maintenance finish. Lasts about 6 to 8 weeks, which is the natural lash cycle.
 
 SERVICE: Lift + extensions
@@ -147,6 +189,7 @@ Price: A$60
 Time: 50 minutes
 Booking number: 86957063
 Photo: wax-dye.jpg
+Icon: waxdye
 Description: Hybrid dye gives a deeper, more defined brow. It lasts up to 2 weeks on the skin and about 6 weeks on the hair.
 
 SERVICE: Dye only
@@ -155,6 +198,7 @@ Price: A$50
 Time: 35 minutes
 Booking number: 86957037
 Photo: dye.jpg
+Icon: browdye
 Description: Hybrid dye tints both the skin and the hair. Results last up to 2 weeks on the skin and about 6 weeks on the hair.
 
 SERVICE: Brow wax
@@ -196,6 +240,7 @@ Price: A$210
 Time: 2 hours 45 minutes
 Booking number: 95163328
 Photo: bundle-lash.jpg
+Icon: lash
 Badge: New clients only
 Description: Our luxury lash extension set paired with the signature eyebrow sculpt and dye, tailored to your natural features.
 

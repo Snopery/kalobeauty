@@ -2,14 +2,21 @@
    Edit data/services.js instead. */
 (function () {
   var PROBLEMS = [];
-  var ICONS = ['lash', 'refill', 'removal', 'tint', 'liftext', 'liftbrow', 'browwax', 'lipwax', 'chinwax', 'sidewax'];
+  var ICONS = ['lash', 'refill', 'removal', 'lift', 'tint', 'liftext', 'liftbrow', 'browwax', 'browdye', 'waxdye', 'lipwax', 'chinwax', 'sidewax'];
 
   // Reads the plain-text content in data/services.js
   function parse(text) {
-    var K = { bookUrl: '', showTraining: true, showShop: true, instagram: '', calendarId: '', categories: [], services: [], refillGuide: null, gallery: null, training: null };
+    var K = { bookUrl: '', showTraining: true, showShop: true, tilePhotos: false, photoSecs: 3, instagram: '', calendarId: '', categories: [], services: [], refillGuide: null, gallery: null, training: null };
     var cat = null, svc = null, opt = null, mode = '', gpic = null, course = null, line;
     var lines = String(text || '').split(/\r?\n/);
     function problem(n, msg) { PROBLEMS.push('Line ' + n + ': ' + msg); }
+    // "Photo change" value: a number of seconds (e.g. 3 or 3 seconds), or off.
+    function secs(v, n) {
+      if (/^(off|no|never|0)\b/i.test(v)) return 0;
+      var x = parseFloat(v);
+      if (!(x > 0)) { problem(n, 'Photo change should be a number of seconds or off, not "' + v + '". Using 3.'); return 3; }
+      return Math.max(1, x);
+    }
     lines.forEach(function (raw, i) {
       line = raw.trim();
       if (!line || line.charAt(0) === '#') return;
@@ -56,12 +63,14 @@
       if (key === 'booking link') K.bookUrl = val;
       else if (key === 'instagram link') K.instagram = val;
       else if (key === 'show shop') K.showShop = ['no', 'off', 'false', 'hide'].indexOf(val.toLowerCase()) < 0;
+      else if (key === 'tile pictures') K.tilePhotos = /photo/i.test(val);
+      else if (key === 'photo change' && !svc) K.photoSecs = secs(val, i + 1);
       else if (key === 'show training') K.showTraining = ['no', 'off', 'false', 'hide'].indexOf(val.toLowerCase()) < 0;
       else if (key === 'calendar number') K.calendarId = val;
       else if (key === 'category') { cat = { id: 'c' + K.categories.length, label: val, note: '' }; K.categories.push(cat); svc = null; }
       else if (key === 'service') {
         if (!cat) { problem(i + 1, 'Service "' + val + '" is not under a CATEGORY: line.'); svc = null; return; }
-        svc = { id: 's' + K.services.length, category: cat.id, short: val, name: val, time: '', price: '', appointmentId: '', image: '', icon: 'lash', tag: '', description: '' };
+        svc = { id: 's' + K.services.length, category: cat.id, short: val, name: val, time: '', price: '', appointmentId: '', image: '', images: [], photoSecs: null, icon: 'lash', tag: '', description: '' };
         K.services.push(svc);
       }
       else if (key === 'note' && cat && !svc) cat.note = val;
@@ -69,7 +78,8 @@
       else if (svc && key === 'price') svc.price = val;
       else if (svc && key === 'time') svc.time = val;
       else if (svc && key === 'booking number') svc.appointmentId = val.replace(/\D/g, '');
-      else if (svc && key === 'photo') svc.image = val;
+      else if (svc && key === 'photo') { svc.images.push(val); svc.image = svc.images[0]; }
+      else if (svc && key === 'photo change') svc.photoSecs = secs(val, i + 1);
       else if (svc && key === 'icon') { svc.icon = val.toLowerCase(); if (ICONS.indexOf(svc.icon) < 0) { problem(i + 1, 'Unknown icon "' + val + '". Using lash.'); svc.icon = 'lash'; } }
       else if (svc && key === 'badge') svc.tag = val;
       else if (svc && key === 'description') svc.description = val;
@@ -165,6 +175,7 @@
   var BROW = { d: 'M92 96 Q300 6 508 74', s: INK, w: 12 };
   var BADGE = { d: disc(520, 80, 40), s: 'none', w: 0, f: ROSE };
   function sign(d) { return { d: d, s: LIGHT, w: 6 }; }
+  var DROP = { d: 'M520 40 C508 64 490 80 490 100 A30 30 0 0 0 550 100 C550 80 532 64 520 40 Z', s: 'none', w: 0, f: ROSE };
   var ART = {
     lash: [BROW, { d: lashD(function () { return true; }, 0, 1, 1), s: INK, w: 2.4 }, LID, LOW],
     refill: [{ d: lashD(function (i) { return i % 3 !== 1; }, 0, 1, 1), s: INK, w: 2.4 }, { d: lashD(function (i) { return i % 3 === 1; }, 0, 1, 1), s: ROSE, w: 4.2 }, LID, LOW, BADGE, sign('M520 62 V98 M502 80 H538')],
@@ -172,6 +183,9 @@
     tint: [{ d: lashD(function () { return true; }, 0, 1, 1), s: INK, w: 5 }, LID, LOW, { d: 'M520 40 C508 64 490 80 490 100 A30 30 0 0 0 550 100 C550 80 532 64 520 40 Z', s: 'none', w: 0, f: ROSE }],
     liftext: [{ d: lashD(function (i) { return i % 4 !== 2; }, 0, 1, 2.4), s: INK, w: 2.4 }, { d: lashD(function (i) { return i % 4 === 2; }, 0, 1.35, 2.4), s: ROSE, w: 3.6 }, LID, LOW, BADGE, sign('M520 98 V62 M504 78 L520 62 L536 78')],
     liftbrow: [BROW, { d: lashD(function () { return true; }, 0, 1, 2.4), s: INK, w: 2.4 }, LID, LOW],
+    lift: [{ d: lashD(function () { return true; }, 0, 1, 2.4), s: INK, w: 2.4 }, LID, LOW, DROP],
+    browdye: [{ d: 'M100 230 Q290 80 500 170', s: INK, w: 22 }, { d: 'M100 250 Q290 100 500 190', s: ROSE, w: 6 }, { d: 'M480 214 C468 238 450 254 450 274 A30 30 0 0 0 510 274 C510 254 492 238 480 214 Z', s: 'none', w: 0, f: ROSE }],
+    waxdye: [{ d: 'M100 230 Q290 80 500 170', s: INK, w: 22 }, { d: 'M170 262 l-8 24 M235 236 l-6 26 M305 214 l-4 26', s: ROSE, w: 4, da: [7, 8] }, { d: 'M480 214 C468 238 450 254 450 274 A30 30 0 0 0 510 274 C510 254 492 238 480 214 Z', s: 'none', w: 0, f: ROSE }],
     browwax: [{ d: 'M100 230 Q290 80 500 170', s: INK, w: 22 }, { d: 'M170 262 l-8 24 M235 236 l-6 26 M305 214 l-4 26', s: ROSE, w: 4, da: [7, 8] }, { d: 'M390 318 L500 258', s: ROSE, w: 30 }],
     lipwax: [{ d: 'M170 210 Q235 160 300 192 Q365 160 430 210 Q300 226 170 210 Z', s: INK, w: 4 }, { d: 'M170 210 Q300 320 430 210', s: INK, w: 4 }, { d: 'M235 120 l0 26 M270 108 l0 30 M300 104 l0 32 M330 108 l0 30 M365 120 l0 26', s: ROSE, w: 5 }],
     chinwax: [{ d: 'M120 110 Q120 330 300 348 Q480 330 480 110', s: INK, w: 4 }, { d: 'M240 280 l0 -26 M270 292 l0 -30 M300 296 l0 -32 M330 292 l0 -30 M360 280 l0 -26', s: ROSE, w: 5 }],
@@ -196,17 +210,12 @@
   var state = { cat: K.categories[0].id, sel: null, refill: 0 };
   state.sel = (first(state.cat) || {}).id;
 
-  // Shows the photo; if the file is missing, falls back to the drawn icon
-  function media(s, k, cap, alt) {
-    if (s.image) return '<img src="images/' + esc(s.image) + '" alt="' + esc(alt) + '" onerror="this.outerHTML=window.KALO_ART(\'' + esc(s.icon) + '\',' + k + ',' + cap + ')">';
-    return artSvg(s.icon, k, cap);
-  }
   window.KALO_ART = artSvg;
 
   function gridHTML(items, cur) {
     return items.map(function (s) {
       var on = cur && s.id === cur.id;
-      return '<button class="tile" type="button" data-k="svc-' + esc(s.id) + '" data-svc="' + esc(s.id) + '" aria-pressed="' + on + '"><span class="thumb">' + media(s, 4, 36, '') + '<span class="price-chip">' + esc(s.price) + '</span>' + (on ? CHECK : '') + '</span><span class="nm">' + esc(s.short || s.name) + '</span></button>';
+      return '<button class="tile" type="button" data-k="svc-' + esc(s.id) + '" data-svc="' + esc(s.id) + '" aria-pressed="' + on + '"><span class="thumb">' + artSvg(s.icon, 4, 36) + s.images.map(function (f, i) { return '<img class="ph' + (i ? '' : ' on') + '" src="images/' + esc(f) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">'; }).join('') + '<span class="price-chip">' + esc(s.price) + '</span>' + (on ? CHECK : '') + '</span><span class="nm">' + esc(s.short || s.name) + '</span></button>';
     }).join('');
   }
 
@@ -274,9 +283,48 @@
   }
   function tabsHint() { rowHint(el('tabs')); rowHint(el('refill-opts')); }
 
+  // ---------- Preview photos: cycle through a service's photos ----------
+  // Speed comes from "Photo change" on the service, or else from SETTINGS (3 seconds if not set).
+  function photoSecs(s) { return s && s.photoSecs != null ? s.photoSecs : K.photoSecs; }
+  function showSlide(nodes, i) {
+    Array.prototype.forEach.call(nodes, function (n, k) { n.classList.toggle('on', k === i % nodes.length); });
+  }
+  var selTimer = null;
+  function cycleSelected(cur) {
+    clearInterval(selTimer); selTimer = null;
+    var secs = photoSecs(cur);
+    if (!cur || cur.images.length < 2 || !secs) return;
+    var i = 0;
+    selTimer = setInterval(function () {
+      i++;
+      showSlide(el('stage').querySelectorAll('.photo img.slide'), i);
+      var t = el('grid').querySelector('.tile[aria-pressed="true"]');
+      if (t) showSlide(t.querySelectorAll('img.ph'), i);
+    }, secs * 1000);
+  }
+  var hoverTile = null, hoverTimer = null;
+  function stopHover() {
+    clearInterval(hoverTimer); hoverTimer = null;
+    if (hoverTile && hoverTile.getAttribute('aria-pressed') !== 'true') showSlide(hoverTile.querySelectorAll('img.ph'), 0);
+    hoverTile = null;
+  }
+  el('grid').addEventListener('mouseover', function (e) {
+    var t = e.target.closest('.tile');
+    if (t === hoverTile) return;
+    stopHover();
+    if (!t || t.getAttribute('aria-pressed') === 'true') return;
+    var s = byId[t.getAttribute('data-svc')], secs = photoSecs(s);
+    if (!s || s.images.length < 2 || !secs) return;
+    hoverTile = t; var i = 0;
+    hoverTimer = setInterval(function () { i++; showSlide(t.querySelectorAll('img.ph'), i); }, secs * 1000);
+  });
+  el('grid').addEventListener('mouseleave', stopHover);
+
   function stageHTML(cur) {
     return cur ?
-      '<div class="photo">' + media(cur, 1, 999, cur.name) + (cur.tag ? '<span class="tag">' + esc(cur.tag) + '</span>' : '') + '</div>' +
+      '<div class="photo">' + (cur.images.length ? cur.images.map(function (f, i) {
+        return '<img class="slide' + (i ? '' : ' on') + '" src="images/' + esc(f) + '" alt="' + (i ? '' : esc(cur.name)) + '"' + (i ? ' loading="lazy"' : '') + ' decoding="async" onerror="this.remove()">';
+      }).join('') : artSvg(cur.icon, 1, 999)) + (cur.tag ? '<span class="tag">' + esc(cur.tag) + '</span>' : '') + '</div>' +
       '<div class="title-row"><h2>' + esc(cur.name) + '</h2><span class="big-price">' + esc(cur.price) + ' <small>/ ' + esc(cur.time) + '</small></span></div>' +
       '<p class="desc">' + esc(cur.description) + '</p>' +
       '<a class="btn big" href="' + A(cur.appointmentId) + '" target="_blank" rel="noopener">Book this service' + ARROW + '</a>'
@@ -350,9 +398,11 @@
     var grid = el('grid'), top = grid.scrollTop;
     grid.innerHTML = allGridHTML(cur);
     grid.scrollTop = top;
+    grid.classList.toggle('tile-photos', !!K.tilePhotos);
     markCat(state.cat);
 
     el('stage').innerHTML = stageHTML(cur);
+    cycleSelected(cur);
 
     var g = K.refillGuide;
     if (g) {
